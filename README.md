@@ -1,64 +1,106 @@
 # YT Downloader
 
-Aplicativo desktop em Python para pesquisar e baixar vídeos do YouTube.
+Aplicativo desktop para Windows, feito em Python, para **pesquisar e baixar vídeos do YouTube** de um jeito simples: busque, escolha a qualidade e baixe vários vídeos ao mesmo tempo.
 
-- Pesquisa por texto (ou cole um link direto) com thumbnail, título, canal, duração e visualizações
-- Escolha da qualidade por vídeo: Melhor qualidade, 1080p, 720p, 480p, 360p ou somente áudio (M4A)
-- Vários downloads ao mesmo tempo, cada um em sua própria thread, com barra de progresso, velocidade e tempo restante
-- Limite de downloads simultâneos ajustável (1 a 5); os excedentes ficam na fila
-- Cancelar downloads, abrir o arquivo baixado e limpar a lista de concluídos
-- Barra de canais favoritos: o botão "+" adiciona um canal pelo nome, @ ou link; clique no canal para ver os vídeos dele e clique com o botão direito para remover
-- Página Home com os vídeos mais recentes dos canais favoritos (vazia se não houver favoritos)
-- Canais favoritos salvos em `%APPDATA%\YTDownloader\favoritos.json`
-- Pasta de destino, qualidade padrão e nº de downloads simultâneos ficam salvos entre execuções
+## Funcionalidades
+
+- **Pesquisa de vídeos** com thumbnail, título, canal, duração, visualizações e data de publicação. Você também pode colar o link de um vídeo.
+- **Rolagem infinita:** ao chegar no fim da lista, mais resultados são carregados automaticamente.
+- **Títulos em português:** quando o autor traduziu o título, ele aparece em português, e o arquivo baixado leva esse nome.
+- **Escolha de qualidade** por vídeo: Melhor qualidade, 1080p, 720p, 480p, 360p ou Somente áudio (M4A).
+- **Downloads paralelos:** cada download roda em sua própria thread, com barra de progresso, velocidade e tempo restante. Você define de 1 a 5 downloads simultâneos, e os demais ficam na fila.
+- **Cancelar, abrir o arquivo** baixado e **limpar** os concluídos.
+- **Canais favoritos:** na barra abaixo da pesquisa, o botão **+** adiciona um canal pelo nome (`Manual do Mundo`), pelo @ (`@MrBeast`) ou pelo link. Clique no canal para ver os vídeos dele e use o **botão direito** para removê-lo.
+- **Página Home:** mostra os vídeos mais recentes dos seus canais favoritos, do mais novo para o mais antigo. Sem favoritos, a Home fica vazia.
+- **Preferências salvas:** pasta de destino, qualidade padrão e número de downloads simultâneos.
 
 ## Requisitos
 
-- Python 3.10 ou superior (no Windows, marque "Add Python to PATH" na instalação)
+- Windows 10 ou 11
+- Python 3.10 ou superior (na instalação, marque "Add Python to PATH")
 - Internet
 
-O ffmpeg (necessário para juntar áudio e vídeo em qualidades acima de 720p) é instalado
-automaticamente pelo pacote `imageio-ffmpeg`. Se você já tiver o ffmpeg no PATH, ele é usado.
+O **ffmpeg**, usado para juntar áudio e vídeo nas qualidades acima de 720p, vem automaticamente com o pacote `imageio-ffmpeg`. Se você já tiver o ffmpeg no PATH, ele é usado.
 
-## Como executar (Windows)
+## Instalação
 
 ```powershell
-cd C:\Users\ewert\source\repos\YTDownloader
+git clone https://github.com/ewerton3p/YTDownloader.git
+cd YTDownloader
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python main.py
 ```
 
-## Estrutura
+## Como executar
 
-```
-main.py                    ponto de entrada
-ytdownloader/
-  app.py                   interface (CustomTkinter)
-  search.py                pesquisa no YouTube via yt-dlp
-  downloader.py            fila e threads de download, qualidades, progresso
-  channels.py              canais favoritos (JSON) e vídeos dos canais
-  pt_parsing.py            leitura de datas/visualizações em português
-  settings.py              preferências salvas em %APPDATA%\YTDownloader\settings.json
+```powershell
+.venv\Scripts\python main.py
 ```
 
-## Gerar executável
+Para abrir sem deixar uma janela de terminal aberta, use `.venv\Scripts\pythonw main.py`.
 
-Com o `.venv` criado e as dependências instaladas, instale o PyInstaller e rode o `build.bat`:
+## Gerar o executável (.exe)
 
 ```powershell
 .venv\Scripts\python -m pip install pyinstaller
 .\build.bat
 ```
 
-O executável é gerado em `dist\YTDownloader.exe` (arquivo único, já com o ffmpeg embutido).
-Ele pode ser copiado para qualquer pasta ou outro PC com Windows, sem precisar de Python.
+O executável é gerado em `dist\YTDownloader.exe`. É um arquivo único, que roda sem Python instalado e já inclui o ffmpeg.
 
-## Dicas
+> O Controle Inteligente de Aplicativos do Windows (Smart App Control) ou o Windows Defender podem bloquear executáveis novos sem assinatura digital. Se o SmartScreen avisar, clique em "Mais informações" e depois em "Executar assim mesmo".
 
-- Se downloads começarem a falhar, atualize o yt-dlp: `pip install -U yt-dlp`
-  (o YouTube muda com frequência e o yt-dlp acompanha essas mudanças).
-  Depois, rode o `build.bat` de novo para atualizar o executável.
+## Onde ficam os dados
 
-Use o aplicativo apenas para conteúdo que você tem direito de baixar.
+Tudo fica em `%APPDATA%\YTDownloader\`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `settings.json` | pasta de destino, qualidade padrão, downloads simultâneos |
+| `favoritos.json` | lista de canais favoritos (`channel_id`, `name`, `url`) |
+
+Exemplo de `favoritos.json`:
+
+```json
+[
+  {
+    "channel_id": "UCKHhA5hN2UohhFDfNXB_cvQ",
+    "name": "Manual do Mundo",
+    "url": "https://www.youtube.com/channel/UCKHhA5hN2UohhFDfNXB_cvQ"
+  }
+]
+```
+
+## Estrutura do projeto
+
+```
+main.py                    ponto de entrada
+build.bat                  gera o executável com PyInstaller
+assets/icon.ico            ícone do aplicativo
+ytdownloader/
+  app.py                   interface (CustomTkinter)
+  search.py                pesquisa no YouTube via yt-dlp
+  channels.py              canais favoritos e vídeos dos canais (Home)
+  downloader.py            fila e threads de download, qualidades, progresso
+  pt_parsing.py            leitura de datas e visualizações em português
+  settings.py              preferências do usuário
+```
+
+## Tecnologias
+
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp): busca e download
+- [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter): interface
+- [Pillow](https://python-pillow.org/): thumbnails
+- [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg): ffmpeg embutido
+- [PyInstaller](https://pyinstaller.org/): executável
+
+## Dicas e problemas comuns
+
+- **Downloads ou buscas começaram a falhar:** o YouTube muda com frequência. Atualize o yt-dlp com `pip install -U yt-dlp` e, se usar o executável, rode o `build.bat` de novo.
+- **Qualidade menor que a escolhida:** o app baixa a melhor qualidade disponível até a que você escolheu. Vídeos antigos podem não ter 720p ou 1080p.
+- **Data "há X dias":** a busca do YouTube informa apenas datas relativas. Ao colar o link de um vídeo, a data exata é mostrada.
+
+## Aviso
+
+Use este aplicativo apenas para baixar conteúdo que você tem o direito de baixar, respeitando os Termos de Serviço do YouTube e os direitos autorais.
